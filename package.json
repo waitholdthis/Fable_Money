@@ -1,0 +1,33 @@
+{
+  "name": "fable-money",
+  "version": "1.0.0",
+  "description": "A deterministic allegorical economy that writes fables about its own emergent booms, bubbles, and crashes.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "fable-money": "./bin/fable-money.js"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "chronicle": "node bin/fable-money.js",
+    "bundle": "node scripts/bundle.js",
+    "demo": "node scripts/bundle.js && npx -y serve demo"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "agent-based-modeling",
+    "generative-fiction",
+    "economics",
+    "simulation",
+    "emergence",
+    "double-entry",
+    "order-book",
+    "procedural-narrative"
+  ]
+}

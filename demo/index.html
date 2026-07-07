@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fable Money — a chronicle of the Thicket</title>
+<style>
+  :root {
+    --surface: #f5efe1;
+    --panel: #fbf7ec;
+    --ink: #2b2417;
+    --ink-2: #6f6350;
+    --hairline: #ddd2ba;
+    --accent: #44601f;
+    --grain: #008300;
+    --glimmer: #a87200;
+    --h-owl: #2a78d6;
+    --h-grasshopper: #1baf7a;
+    --h-magpie: #eda100;
+    --h-ant: #008300;
+    --h-fox: #4a3aa7;
+    --shadow: 0 1px 3px rgba(43, 36, 23, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #15180f;
+      --panel: #1d2115;
+      --ink: #e9e1cc;
+      --ink-2: #a2967c;
+      --hairline: #343b26;
+      --accent: #a3c76f;
+      --grain: #35a635;
+      --glimmer: #c98500;
+      --h-owl: #3987e5;
+      --h-grasshopper: #199e70;
+      --h-magpie: #c98500;
+      --h-ant: #35a635;
+      --h-fox: #9085e9;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme='light'] {
+    --surface: #f5efe1; --panel: #fbf7ec; --ink: #2b2417; --ink-2: #6f6350;
+    --hairline: #ddd2ba; --accent: #44601f; --grain: #008300; --glimmer: #a87200;
+    --h-owl: #2a78d6; --h-grasshopper: #1baf7a; --h-magpie: #eda100;
+    --h-ant: #008300; --h-fox: #4a3aa7; --shadow: 0 1px 3px rgba(43,36,23,0.08);
+  }
+  :root[data-theme='dark'] {
+    --surface: #15180f; --panel: #1d2115; --ink: #e9e1cc; --ink-2: #a2967c;
+    --hairline: #343b26; --accent: #a3c76f; --grain: #35a635; --glimmer: #c98500;
+    --h-owl: #3987e5; --h-grasshopper: #199e70; --h-magpie: #c98500;
+    --h-ant: #35a635; --h-fox: #9085e9; --shadow: 0 1px 3px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    line-height: 1.5;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.25rem;
+    padding: 1.1rem 1.4rem 0.9rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  header h1 { font-size: 1.35rem; font-weight: 600; letter-spacing: 0.01em; }
+  header h1 .coin { color: var(--glimmer); }
+  header .tag { color: var(--ink-2); font-size: 0.92rem; font-style: italic; }
+  .controls {
+    margin-left: auto; display: flex; align-items: center; gap: 0.5rem;
+    font-family: system-ui, sans-serif; font-size: 0.82rem;
+  }
+  .controls label { color: var(--ink-2); }
+  .controls input, .controls select, .controls button {
+    font: inherit; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--hairline); border-radius: 4px; padding: 0.28rem 0.55rem;
+  }
+  .controls input { width: 6.5rem; }
+  .controls button { cursor: pointer; }
+  .controls button:hover { border-color: var(--accent); }
+  .controls button:focus-visible, .controls input:focus-visible, .controls select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  .controls button.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; min-width: 4.6rem; }
+
+  main {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.1rem; padding: 1.1rem 1.4rem 2rem; max-width: 1200px; margin: 0 auto;
+  }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; margin-bottom: 1rem; }
+  @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    background: var(--panel); border: 1px solid var(--hairline); border-radius: 6px;
+    padding: 0.55rem 0.75rem; box-shadow: var(--shadow);
+  }
+  .stat .k { font-family: system-ui, sans-serif; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
+  .stat .v { font-size: 1.15rem; margin-top: 0.1rem; }
+  .stat .v small { font-size: 0.78rem; color: var(--ink-2); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--hairline); border-radius: 6px;
+    box-shadow: var(--shadow); padding: 0.8rem 0.9rem; margin-bottom: 1rem; position: relative;
+  }
+  .panel h2 {
+    font-family: system-ui, sans-serif; font-size: 0.72rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-2); margin-bottom: 0.5rem;
+  }
+  .panel h2 .chip { display: inline-block; width: 0.62em; height: 0.62em; border-radius: 2px; margin-right: 0.35em; }
+  .chartwrap { position: relative; }
+  canvas.chart { width: 100%; height: 130px; display: block; }
+  .tooltip {
+    position: absolute; pointer-events: none; display: none;
+    background: var(--ink); color: var(--surface);
+    font-family: system-ui, sans-serif; font-size: 0.72rem;
+    padding: 0.25rem 0.5rem; border-radius: 4px; white-space: nowrap; z-index: 3;
+    transform: translate(-50%, -130%);
+  }
+
+  .houses { display: flex; flex-direction: column; gap: 0.45rem; }
+  .house { display: grid; grid-template-columns: 8.5rem 1fr 4.8rem; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+  .house .nm { display: flex; align-items: center; gap: 0.45rem; font-family: system-ui, sans-serif; font-size: 0.8rem; }
+  .house .nm i { width: 0.7rem; height: 0.7rem; border-radius: 3px; flex: none; }
+  .house .bar { height: 0.7rem; border-radius: 3px; background: color-mix(in srgb, var(--hairline) 55%, transparent); overflow: hidden; }
+  .house .bar b { display: block; height: 100%; border-radius: 3px; min-width: 2px; }
+  .house .val { text-align: right; font-size: 0.78rem; color: var(--ink-2); }
+
+  .chronicle h2 {
+    font-family: system-ui, sans-serif; font-size: 0.72rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-2); margin-bottom: 0.6rem;
+  }
+  .fables { display: flex; flex-direction: column; gap: 0.8rem; max-height: 78vh; overflow-y: auto; padding-right: 0.2rem; }
+  .fable {
+    background: var(--panel); border: 1px solid var(--hairline); border-left: 3px solid var(--glimmer);
+    border-radius: 6px; padding: 0.75rem 0.9rem; box-shadow: var(--shadow);
+  }
+  .fable.kind-crash { border-left-color: var(--h-fox); }
+  .fable.kind-scarcity { border-left-color: var(--grain); }
+  .fable.kind-abundance { border-left-color: var(--grain); }
+  .fable.kind-credit { border-left-color: var(--h-owl); }
+  .fable .when { font-family: system-ui, sans-serif; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-2); }
+  .fable h3 { font-size: 1.02rem; font-weight: 600; margin: 0.15rem 0 0.35rem; text-wrap: balance; }
+  .fable p { font-size: 0.88rem; max-width: 62ch; }
+  .fable .moral { margin-top: 0.5rem; font-style: italic; font-size: 0.84rem; color: var(--ink-2); }
+  .fable .moral::before { content: '⚖ '; font-style: normal; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fable { animation: settle 0.5s ease-out; }
+    @keyframes settle { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  }
+  .empty { color: var(--ink-2); font-style: italic; font-size: 0.9rem; }
+  footer { text-align: center; color: var(--ink-2); font-size: 0.78rem; padding: 0 1rem 2rem; font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fable <span class="coin">Money</span></h1>
+  <span class="tag">an economy that writes its own fables</span>
+  <div class="controls">
+    <label for="seed">seed</label>
+    <input id="seed" class="mono" value="42" spellcheck="false" />
+    <button id="restart">Retell</button>
+    <select id="speed" aria-label="simulation speed">
+      <option value="15">15 days/s</option>
+      <option value="45" selected>45 days/s</option>
+      <option value="180">180 days/s</option>
+    </select>
+    <button id="play" class="primary" aria-label="pause or resume">Pause</button>
+  </div>
+</header>
+
+<main>
+  <section aria-label="the world">
+    <div class="stats">
+      <div class="stat"><div class="k">Day</div><div class="v mono" id="s-day">—</div></div>
+      <div class="stat"><div class="k">Money supply</div><div class="v mono" id="s-supply">—</div></div>
+      <div class="stat"><div class="k">Velocity</div><div class="v mono" id="s-velocity">—</div></div>
+      <div class="stat"><div class="k">Fables</div><div class="v mono" id="s-fables">0</div></div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="chip" style="background: var(--grain)"></span>Grain — the price of bread</h2>
+      <div class="chartwrap">
+        <canvas class="chart" id="c-grain"></canvas>
+        <div class="tooltip" id="t-grain"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="chip" style="background: var(--glimmer)"></span>Glimmer — the price of shine</h2>
+      <div class="chartwrap">
+        <canvas class="chart" id="c-glimmer"></canvas>
+        <div class="tooltip" id="t-glimmer"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>The five houses — net worth</h2>
+      <div class="houses" id="houses"></div>
+    </div>
+  </section>
+
+  <section class="chronicle" aria-label="the chronicle" aria-live="polite">
+    <h2>The Chronicle</h2>
+    <div class="fables" id="fables">
+      <p class="empty">The Storyteller is watching the numbers. When history traces a shape it knows — a fever, a shattering, a lean winter — a fable will appear here, starring the actual animals whose ledgers tell it.</p>
+    </div>
+  </section>
+</main>
+
+<footer>Every copper is conserved. Every fable is emergent. Retell a seed, retell its history — word for word.</footer>
+
+<script src="fable-money.bundle.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { World } = globalThis.FableMoney;
+
+  const HOUSES = [
+    { key: 'OWL', label: 'Owls', color: 'var(--h-owl)' },
+    { key: 'GRASSHOPPER', label: 'Grasshoppers', color: 'var(--h-grasshopper)' },
+    { key: 'MAGPIE', label: 'Magpies', color: 'var(--h-magpie)' },
+    { key: 'ANT', label: 'Ants', color: 'var(--h-ant)' },
+    { key: 'FOX', label: 'Foxes', color: 'var(--h-fox)' },
+  ];
+  const SEASONS = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+
+  const el = (id) => document.getElementById(id);
+  const housesBox = el('houses');
+  const fablesBox = el('fables');
+
+  // House rows (fixed order; color follows the house, always).
+  const houseRows = HOUSES.map((h) => {
+    const row = document.createElement('div');
+    row.className = 'house';
+    row.innerHTML = `<span class="nm"><i style="background:${h.color}"></i>${h.label}</span>
+      <span class="bar"><b style="background:${h.color}"></b></span>
+      <span class="val mono"></span>`;
+    housesBox.appendChild(row);
+    return { ...h, bar: row.querySelector('b'), val: row.querySelector('.val') };
+  });
+
+  let world, playing = true, carry = 0, lastT = 0, fableCount = 0;
+
+  function newWorld() {
+    const raw = el('seed').value.trim() || '42';
+    world = new World({ seed: /^\d+$/.test(raw) ? Number(raw) : raw });
+    world.onFable = addFable;
+    fableCount = 0;
+    fablesBox.innerHTML = '<p class="empty">The Storyteller is watching the numbers. When history traces a shape it knows — a fever, a shattering, a lean winter — a fable will appear here, starring the actual animals whose ledgers tell it.</p>';
+    el('s-fables').textContent = '0';
+  }
+
+  function addFable(f) {
+    fableCount++;
+    const empty = fablesBox.querySelector('.empty');
+    if (empty) empty.remove();
+    const kind = f.kind.split(' ')[0];
+    const card = document.createElement('article');
+    card.className = `fable kind-${kind}`;
+    card.innerHTML = `<div class="when">Day ${f.day} · ${f.season}, Year ${f.year}</div>
+      <h3></h3><p></p><div class="moral"></div>`;
+    card.querySelector('h3').textContent = f.title;
+    card.querySelector('p').textContent = f.body;
+    card.querySelector('.moral').textContent = f.moral;
+    fablesBox.prepend(card);
+    while (fablesBox.children.length > 40) fablesBox.lastChild.remove();
+  }
+
+  // ---- charts ------------------------------------------------------------
+  function makeChart(canvasId, tooltipId, series, colorVar) {
+    const canvas = el(canvasId);
+    const tip = el(tooltipId);
+    const ctx = canvas.getContext('2d');
+    let hoverX = null;
+
+    canvas.addEventListener('mousemove', (e) => { hoverX = e.offsetX; draw(); });
+    canvas.addEventListener('mouseleave', () => { hoverX = null; tip.style.display = 'none'; draw(); });
+
+    function draw() {
+      const css = getComputedStyle(document.documentElement);
+      const color = css.getPropertyValue(colorVar).trim();
+      const ink2 = css.getPropertyValue('--ink-2').trim();
+      const hairline = css.getPropertyValue('--hairline').trim();
+      const dpr = devicePixelRatio || 1;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const data = world.telemetry.series[series];
+      if (data.length < 2) return;
+      const padT = 6, padB = 14, padR = 44;
+      const plotW = w - padR, plotH = h - padT - padB;
+      let hi = -Infinity;
+      for (const v of data) hi = Math.max(hi, v);
+      hi *= 1.08;
+
+      // faint grid: three horizontals
+      ctx.strokeStyle = hairline; ctx.lineWidth = 1;
+      ctx.font = '10px system-ui, sans-serif';
+      ctx.fillStyle = ink2;
+      for (const frac of [0.25, 0.5, 0.75]) {
+        const y = padT + plotH * (1 - frac);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(plotW, y); ctx.stroke();
+      }
+      // winter shading: gentle bands so seasons are legible
+      ctx.fillStyle = hairline + '55';
+      const x0 = (i) => (i / (data.length - 1)) * plotW;
+      for (let d = 270; d < data.length; d += 360) {
+        ctx.fillRect(x0(d), padT, x0(Math.min(d + 90, data.length - 1)) - x0(d), plotH);
+      }
+
+      // downsample to pixel columns (max per column keeps spikes honest)
+      const cols = Math.min(plotW | 0, data.length);
+      const step = data.length / cols;
+      ctx.beginPath();
+      for (let c = 0; c < cols; c++) {
+        let m = 0;
+        const a = Math.floor(c * step), b = Math.max(a + 1, Math.floor((c + 1) * step));
+        for (let i = a; i < b && i < data.length; i++) m = Math.max(m, data[i]);
+        const x = (c / (cols - 1)) * plotW;
+        const y = padT + plotH * (1 - m / hi);
+        c === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+      // subtle area fill
+      ctx.lineTo(plotW, padT + plotH); ctx.lineTo(0, padT + plotH); ctx.closePath();
+      ctx.fillStyle = color + '1a'; ctx.fill();
+
+      // emphasized endpoint + last-value label
+      const last = data[data.length - 1];
+      const ly = padT + plotH * (1 - last / hi);
+      ctx.beginPath(); ctx.arc(plotW, ly, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.fillStyle = ink2;
+      ctx.font = '11px ui-monospace, Menlo, monospace';
+      ctx.fillText(fmt(last), plotW + 6, ly + 4);
+
+      // crosshair + tooltip
+      if (hoverX !== null && hoverX <= plotW) {
+        const i = Math.round((hoverX / plotW) * (data.length - 1));
+        const v = data[i];
+        const x = (i / (data.length - 1)) * plotW;
+        const y = padT + plotH * (1 - v / hi);
+        ctx.strokeStyle = ink2; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+        const season = SEASONS[['spring', 'summer', 'autumn', 'winter'][Math.floor(((i) % 360) / 90)]];
+        tip.textContent = `Day ${i + 1} · ${season} — ${fmt(v)} coppers`;
+        tip.style.display = 'block';
+        tip.style.left = `${Math.max(60, Math.min(x, plotW - 60))}px`;
+        tip.style.top = `${y}px`;
+      }
+    }
+    return { draw };
+  }
+
+  const grainChart = makeChart('c-grain', 't-grain', 'grainPrice', '--grain');
+  const glimmerChart = makeChart('c-glimmer', 't-glimmer', 'glimmerPrice', '--glimmer');
+
+  function render() {
+    el('s-day').textContent = `${world.day} · ${SEASONS[world.season()]} Y${world.year()}`;
+    const supply = world.ledger.totalSupply();
+    el('s-supply').innerHTML = `${fmt(supply)} <small>${supply === world.ledger.genesisTotal ? 'conserved ✓' : 'LEAK!'}</small>`;
+    const v = world.telemetry.ma('velocity', 10);
+    el('s-velocity').innerHTML = v == null ? '—' : `${(v * 100).toFixed(1)} <small>%/day</small>`;
+    el('s-fables').textContent = String(fableCount);
+
+    const worths = HOUSES.map((h) =>
+      world.agents.filter((a) => a.is(h.key)).reduce((s, a) => s + a.wealth(world), 0),
+    );
+    const top = Math.max(...worths, 1);
+    houseRows.forEach((row, i) => {
+      row.bar.style.width = `${(100 * worths[i]) / top}%`;
+      row.val.textContent = fmt(worths[i]);
+    });
+
+    grainChart.draw();
+    glimmerChart.draw();
+  }
+
+  function frame(t) {
+    if (playing) {
+      const dt = Math.min(0.25, (t - lastT) / 1000 || 0);
+      carry += dt * Number(el('speed').value);
+      let steps = Math.floor(carry);
+      carry -= steps;
+      while (steps-- > 0) world.tick();
+      render();
+    }
+    lastT = t;
+    requestAnimationFrame(frame);
+  }
+
+  el('play').addEventListener('click', () => {
+    playing = !playing;
+    el('play').textContent = playing ? 'Pause' : 'Resume';
+  });
+  el('restart').addEventListener('click', () => { newWorld(); render(); });
+  el('seed').addEventListener('keydown', (e) => { if (e.key === 'Enter') { newWorld(); render(); } });
+  addEventListener('resize', render);
+
+  newWorld();
+  render();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
